@@ -86,7 +86,9 @@ select{padding:7px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border
 .card.jk b{color:#b30000;font-size:7px;letter-spacing:-0.5px;font-weight:900}
 .card.jk i{font-size:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.2))}
 .hand .card{touch-action:none;cursor:grab}
+#mus{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:60;padding:6px 10px;font-size:13px}
 </style></head><body><main>
+<button id="mus" class="sec" aria-pressed="false" title="Musica jazz da casinò: clicca per attivare o disattivare">🔇 Musica: OFF</button>
 <h1>🃏 Scala 40</h1>
 <p id="st" class="st"></p>
 <section id="login" class="panel">
@@ -606,6 +608,163 @@ async function enter(c,create){code=c;ref=db.doc('games/'+c);
   ()=>toast('Connessione persa: ricarica la pagina'))}
 const rc=()=>{let s='';for(let i=0;i<4;i++)s+='ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)];return s};
 const gn=()=>{nick=$('nick').value.trim();if(!nick)toast('Scrivi prima il tuo nome');return nick};
+/* Musica di sottofondo: "Lucky Seven Swing", jazz da casinò originale generato con Web Audio (nessun file esterno).
+   Forma di 32 battute (AABA) x 4 giri diversi (tema, assolo di piano, assolo di tromba, finale con tutti) = circa 4 minuti,
+   poi il brano riparte in una tonalità diversa. Parte solo al click sul pulsante. */
+const Music=(()=>{
+ let ctx,master,verb,noise,timer,on=false,nextT=0,barI=-2,tr=0,last=79;
+ const BPM=126,SPB=60/BPM,SW=0.64;
+ /* sezione A (rhythm changes): C6, A7, Dm7, G7, Em7, A7, Dm7, G7 */
+ const CH=[[64,67,71,74],[61,64,67,71],[65,69,72,76],[59,64,65,69],[62,67,71,74],[61,64,67,71],[65,69,72,76],[59,64,65,69]];
+ const BASS=[[36,40,43,44],[45,43,40,39],[38,41,45,42],[43,47,50,41],[40,43,47,44],[45,43,40,37],[38,41,45,44],[43,41,38,35]];
+ /* ponte: D7, D7, G7, G7, C7, C7, F7, G7 */
+ const CHB=[[66,69,72,76],[66,69,72,76],[59,64,65,69],[59,64,65,69],[64,67,70,74],[64,67,70,74],[57,60,63,67],[59,64,65,69]];
+ const BASSB=[[38,42,45,48],[48,45,42,44],[43,47,50,53],[43,41,38,37],[36,40,43,46],[46,43,40,42],[41,45,48,44],[43,41,38,35]];
+ /* melodie: [ottavo di battuta, nota MIDI, durata in ottavi] */
+ const MA1=[
+  [[0,76,1],[1,79,1],[2,76,1],[3,74,1],[4,72,3]],
+  [[0,73,1],[1,76,1],[2,79,1],[3,76,1],[4,73,2],[6,69,1]],
+  [[0,74,1],[1,77,1],[2,81,2],[4,77,1],[5,74,1],[6,72,2]],
+  [[0,71,2],[2,74,1],[3,77,1],[4,79,2],[6,77,1],[7,74,1]],
+  [[0,76,1],[1,79,1],[2,83,2],[4,79,1],[5,76,1],[6,74,2]],
+  [[0,73,1],[1,76,1],[2,81,2],[4,79,1],[5,76,1],[6,73,2]],
+  [[0,74,1],[1,77,1],[2,81,1],[3,84,1],[4,81,1],[5,77,1],[6,74,2]],
+  [[0,71,1],[1,74,1],[2,77,1],[3,74,1],[4,71,3]]];
+ const MA2=[
+  [[0,79,1],[1,76,1],[2,72,1],[3,76,1],[4,79,3]],
+  [[0,76,1],[1,73,1],[2,69,1],[3,73,1],[4,76,2],[6,81,1]],
+  [[0,77,1],[1,81,1],[2,84,2],[4,81,1],[5,77,1],[6,74,2]],
+  [[0,74,1],[1,71,1],[2,74,1],[3,77,1],[4,76,2],[6,74,1],[7,71,1]],
+  [[0,79,1],[1,83,1],[2,86,2],[4,83,1],[5,79,1],[6,76,2]],
+  [[0,76,1],[1,73,1],[2,69,1],[3,73,1],[4,76,1],[5,79,1],[6,76,2]],
+  [[0,81,2],[2,77,1],[3,74,1],[4,77,1],[5,81,1],[6,84,2]],
+  [[0,83,1],[1,79,1],[2,77,1],[3,74,1],[4,71,2],[6,74,2]]];
+ const MB=[
+  [[0,78,2],[2,76,1],[3,74,1],[4,72,2],[6,69,2]],
+  [[0,74,1],[1,78,1],[2,81,2],[4,78,2],[6,76,1],[7,74,1]],
+  [[0,79,2],[2,77,1],[3,74,1],[4,71,2],[6,74,2]],
+  [[0,77,1],[1,79,1],[2,83,2],[4,79,2],[6,77,2]],
+  [[0,76,2],[2,79,1],[3,82,1],[4,79,2],[6,76,2]],
+  [[0,74,1],[1,76,1],[2,79,2],[4,82,1],[5,79,1],[6,76,2]],
+  [[0,81,2],[2,79,1],[3,75,1],[4,72,2],[6,69,2]],
+  [[0,71,1],[1,74,1],[2,77,2],[4,79,2],[6,74,1],[7,71,1]]];
+ const KEYS=[0,2,-2,3];
+ const DYN=[0.85,0.7,0.8,1];
+ const PAT=[[0,3],[0,3,6],[0,5],[1,4,7],[0,3,5]];
+ const PAT3=[[0,2,4,6],[0,3,4,6],[0,2,5,6]];
+ const fr=m=>440*Math.pow(2,(m+tr-69)/12);
+ const when=(t,j)=>t+Math.floor(j/2)*SPB+(j%2?SPB*SW:0);
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ function voice(t,m,d,type,vol,a){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.value=fr(m);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(vol,t+a);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+a+d+0.05)}
+ function piano(t,m,vol,d){voice(t,m,d,'triangle',vol,0.004);voice(t,m+12,d*0.6,'sine',vol*0.5,0.004)}
+ function trumpet(t,m,d,vol){
+  const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type='sawtooth';o.frequency.value=fr(m);
+  f.type='lowpass';f.frequency.setValueAtTime(1200,t);f.frequency.linearRampToValueAtTime(2800,t+0.06);f.Q.value=2;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.04);
+  g.gain.setValueAtTime(vol,t+Math.max(0.05,d-0.08));g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  for(let k=0;k<6;k++)o.detune.linearRampToValueAtTime((k%2?-1:1)*16,t+0.15+k*0.1);
+  o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.05)}
+ function hit(t,fHz,len,vol,type){
+  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  s.buffer=noise;f.type=type||'highpass';f.frequency.value=fHz;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*0.5);s.stop(t+len+0.02)}
+ function kick(t,vol){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+0.25)}
+ /* linea improvvisata: note vicine alla precedente, scelte tra le note dell'accordo e le loro estensioni */
+ function line(t,ch,lo,hi,rest,play){
+  const c=[];
+  ch.forEach(m=>{for(let o=-36;o<=36;o+=12)[0,2].forEach(e=>{const x=m+o+e;if(x>=lo&&x<=hi)c.push(x)})});
+  let j=0;
+  while(j<8){
+   if(Math.random()>rest){
+    const tgt=last+(Math.random()*9-4.5);
+    let best=c[0],bd=1e9;
+    c.forEach(x=>{const d=Math.abs(x-tgt)+(x===last?2:0);if(d<bd){bd=d;best=x}});
+    last=best;
+    let d=Math.random()<0.4?2:1;if(j+d>8)d=8-j;
+    play(when(t,j),best,d);j+=d}
+   else j++}}
+ function bar(t,i){
+  const intro=i<0;
+  let k,chor=0,cyc=0;
+  if(intro)k=32+i;else{k=i%32;chor=Math.floor(i/32)%4;cyc=Math.floor(i/128)}
+  tr=intro?0:KEYS[cyc%KEYS.length];
+  const sec=k>>3,n=k&7,bridge=sec===2;
+  const ch=bridge?CHB[n]:CH[n],bs=bridge?BASSB[n]:BASS[n];
+  const D=intro?0.7:DYN[chor];
+  /* basso walking */
+  bs.forEach((m,b)=>voice(t+b*SPB,m,SPB*0.92,'triangle',0.24*(0.75+0.25*D),0.012));
+  /* batteria: ride swing, charleston con il piede, cassa leggera */
+  for(let b=0;b<4;b++){hit(t+b*SPB,7000,0.28,0.05*D);if(b%2===1)hit(t+b*SPB,9000,0.07,0.06*D)}
+  if(Math.random()<0.85)hit(when(t,3),7000,0.2,0.035*D);
+  if(Math.random()<0.85)hit(when(t,7),7000,0.2,0.035*D);
+  kick(t,0.13*D);kick(t+SPB*2,0.08*D);
+  if(chor===3&&!intro){for(let b=1;b<4;b+=2)hit(t+b*SPB,2200,0.08,0.03,'bandpass')}
+  if(Math.random()<0.5)hit(when(t,pick([1,5,7])),2500,0.05,0.012*D,'bandpass');
+  /* colpo di piatto a inizio giro e a inizio ponte */
+  if(!intro&&(k===0||k===16))hit(t,5000,k===0&&chor===3?1.6:0.9,k===0&&chor===3?0.08:0.04);
+  /* rullata di fine sezione */
+  if(!intro&&n===7){const f0=chor===3?4:5;for(let u=f0;u<8;u++)hit(when(t,u),1800,0.09,(0.02+0.006*(u-f0))*(chor===3?1.6:1),'bandpass')}
+  /* pianoforte: accompagnamento con ritmi diversi di battuta in battuta */
+  const solo=chor===1&&!intro;
+  const pat=(chor===3&&!intro)?pick(PAT3):pick(PAT);
+  const cv=solo?0.028:0.04;
+  pat.forEach(j=>ch.forEach(m=>piano(when(t,j),m,cv*(0.8+0.2*D),0.45)));
+  if(intro)return;
+  /* voce solista */
+  if(k===0)last=79;
+  if(chor===0||chor===3){
+   const mel=sec===1?MA2[n]:sec===2?MB[n]:MA1[n];
+   mel.forEach(x=>{
+    trumpet(when(t,x[0]),x[1],x[2]*SPB*0.5*0.92,0.07*D);
+    if(chor===3)piano(when(t,x[0]),x[1]-12,0.035,0.4)})
+  }else if(chor===1){
+   line(t,ch,66,90,0.28,(tt,m,d)=>piano(tt,m,0.055,0.25+0.2*d))
+  }else{
+   line(t,ch,70,88,0.4,(tt,m,d)=>trumpet(tt,m,d*SPB*0.5*0.92+0.05,0.07*D))
+  }}
+ function tick(){while(nextT<ctx.currentTime+0.6){bar(nextT,barI);nextT+=SPB*4;barI++}}
+ function init(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  ctx=new AC();
+  master=ctx.createGain();master.gain.value=0;
+  const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+  const len=Math.floor(ctx.sampleRate*1.6),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+  verb=ctx.createConvolver();verb.buffer=ir;
+  const wet=ctx.createGain();wet.gain.value=0.22;
+  master.connect(comp);master.connect(verb);verb.connect(wet);wet.connect(comp);
+  noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+  const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  return true}
+ function start(){
+  if(!ctx&&!init())return false;
+  ctx.resume();
+  master.gain.cancelScheduledValues(ctx.currentTime);
+  master.gain.setTargetAtTime(0.7,ctx.currentTime,0.25);
+  nextT=ctx.currentTime+0.1;barI=-2;last=79;
+  clearInterval(timer);timer=setInterval(tick,120);tick();on=true;return true}
+ function stop(){
+  on=false;clearInterval(timer);
+  if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(0,ctx.currentTime,0.12);
+   setTimeout(()=>{if(!on&&ctx)ctx.suspend()},600)}}
+ document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;if(document.hidden)ctx.suspend();else ctx.resume()});
+ return{toggle:()=>{on?stop():start();return on},get on(){return on}}
+})();
+(()=>{const b=$('mus');if(!b)return;
+ b.onclick=()=>{let s=false;try{s=Music.toggle()}catch(e){toast('Audio non disponibile su questo browser');return}
+  b.textContent=s?'🎵 Musica: ON':'🔇 Musica: OFF';b.setAttribute('aria-pressed',s?'true':'false')}})();
 $('bc').onclick=()=>{if(gn())enter(rc(),true)};
 $('bj').onclick=()=>{const c=$('cd').value.trim().toUpperCase();if(gn()&&c.length==4)enter(c)};
 (async()=>{
