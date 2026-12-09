@@ -88,7 +88,7 @@ select{padding:7px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border
 .hand .card{touch-action:none;cursor:grab}
 #mus{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:60;padding:6px 10px;font-size:13px}
 </style></head><body><main>
-<button id="mus" class="sec" aria-pressed="false" title="Musica jazz da casinò: clicca per attivare o disattivare">🔇 Musica: OFF</button>
+<button id="mus" class="sec" aria-pressed="false" title="Musica di sottofondo: clicca per attivare o disattivare">🎵 Musica: ON</button>
 <h1>🃏 Scala 40</h1>
 <p id="st" class="st"></p>
 <section id="login" class="panel">
@@ -762,9 +762,37 @@ const Music=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;if(document.hidden)ctx.suspend();else ctx.resume()});
  return{toggle:()=>{on?stop():start();return on},get on(){return on}}
 })();
+/* Musica di sottofondo da file: JazzMusic.mp3 (stessa cartella di index.html). Parte al primo tocco/clic nella pagina, in loop.
+   Se il file non si carica, ripiega sul brano jazz generato qui sopra. La scelta ON/OFF viene ricordata. */
 (()=>{const b=$('mus');if(!b)return;
- b.onclick=()=>{let s=false;try{s=Music.toggle()}catch(e){toast('Audio non disponibile su questo browser');return}
-  b.textContent=s?'🎵 Musica: ON':'🔇 Musica: OFF';b.setAttribute('aria-pressed',s?'true':'false')}})();
+ let want=true,started=false,fb=false,fade;
+ try{if(localStorage.getItem('s40mus')==='0')want=false}catch(e){}
+ const bg=new Audio('JazzMusic.mp3');bg.loop=true;bg.preload='auto';bg.volume=0;
+ const label=()=>{b.textContent=want?'🎵 Musica: ON':'🔇 Musica: OFF';b.setAttribute('aria-pressed',want?'true':'false')};
+ const save=()=>{try{localStorage.setItem('s40mus',want?'1':'0')}catch(e){}};
+ const ramp=to=>{clearInterval(fade);fade=setInterval(()=>{const v=bg.volume,d=to-v;
+  if(Math.abs(d)<0.03){bg.volume=to;clearInterval(fade);if(to===0)bg.pause()}
+  else bg.volume=Math.max(0,Math.min(1,v+Math.sign(d)*0.03))},40)};
+ const gen=on=>{try{if(on&&!Music.on)Music.toggle();if(!on&&Music.on)Music.toggle()}catch(e){}};
+ const play=()=>{
+  if(fb){started=true;gen(true);return}
+  const p=bg.play();
+  if(p&&p.then)p.then(()=>{started=true;ramp(0.5)}).catch(e=>{
+   if(e&&e.name==='NotAllowedError'){started=false}
+   else{fb=true;started=true;gen(true)}});
+  else{started=true;ramp(0.5)}};
+ const stopAll=()=>{if(fb)gen(false);else ramp(0)};
+ bg.addEventListener('error',()=>{fb=true;if(started&&want)gen(true)});
+ const first=ev=>{if(started||!want)return;if(ev.target&&b.contains(ev.target))return;play()};
+ ['pointerdown','keydown','touchstart'].forEach(n=>document.addEventListener(n,first,{passive:true}));
+ b.onclick=()=>{
+  if(!started&&want){play();label();return}
+  want=!want;save();label();
+  if(want)play();else stopAll()};
+ document.addEventListener('visibilitychange',()=>{
+  if(!started||!want||fb)return;
+  if(document.hidden)bg.pause();else bg.play().catch(()=>{})});
+ label()})();
 $('bc').onclick=()=>{if(gn())enter(rc(),true)};
 $('bj').onclick=()=>{const c=$('cd').value.trim().toUpperCase();if(gn()&&c.length==4)enter(c)};
 (async()=>{
