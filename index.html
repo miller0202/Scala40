@@ -2,99 +2,146 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scala 40 Online</title>
+<meta name="theme-color" content="#0b1411">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f1ea;--fg:#1d1d1b;--panel:#fff;--bd:#d8d2c4;--acc:#1f6f43;--felt:#1f6f43;color-scheme:light}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181a;--fg:#ece9e1;--panel:#22272a;--bd:#3a4145;--acc:#3aa56a;--felt:#14452b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#15181a;--fg:#ece9e1;--panel:#22272a;--bd:#3a4145;--acc:#3aa56a;--felt:#14452b;color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
-main{max-width:760px;margin:0 auto;padding:12px}
-h1{margin:4px 0;font-size:24px}h2,h3{margin:12px 0 6px}
-.panel,#game{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
-.st{min-height:1.4em;color:var(--acc);font-weight:600;margin:4px 0}
-.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
-input{padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font-size:16px;min-width:0}
-button{padding:9px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
-button:disabled{opacity:.4}
-button.sec{background:transparent;color:var(--fg);border:1px solid var(--bd)}
-.note,.code{opacity:.75;font-size:14px}
-.pbar{display:flex;gap:6px;flex-wrap:wrap}
-.pp{flex:1;min-width:120px;border:1px solid var(--bd);border-radius:8px;padding:6px;display:flex;flex-direction:column;font-size:13px}
-.pp.on{border-color:#e8a400;box-shadow:0 0 0 2px #e8a400}
-.tbl,.piles,.felt{background:var(--felt);border-radius:10px;padding:8px;color:#fff}
-.meld{display:inline-flex;margin:3px;padding:3px;background:rgba(0,0,0,.2);border-radius:8px;cursor:pointer;flex-wrap:wrap}
-.piles{display:flex;gap:14px;align-items:center;margin-top:8px}
-.card{display:inline-flex;align-items:center;justify-content:center;width:40px;height:58px;margin:2px;border:1px solid #999;border-radius:6px;background:#fff;color:#222;font-weight:700;font-size:15px;cursor:pointer;user-select:none;white-space:pre-line;text-align:center}
-.card.red{color:#c0282d}
-.card.back{background:#2b4f9e;color:#fff;font-size:11px}
-.card.sel{transform:translateY(-10px);outline:2px solid #e8a400}
-.hand{display:flex;flex-wrap:wrap;padding:12px 0 4px;justify-content:center}
-details p{font-size:14px}
-</style><style>
-body{min-height:100vh;color:#f3efe4;background:radial-gradient(circle at 15% 0,#2b4d7a 0,transparent 45%),radial-gradient(circle at 90% 100%,#5a2a52 0,transparent 40%),#0d2a1e}
-h1{font-size:32px;text-align:center;letter-spacing:1px;background:linear-gradient(90deg,#ffd76a,#fff,#ffd76a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.panel{background:rgba(255,255,255,.08);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);color:#f3efe4;border-radius:16px}
-#game{background:radial-gradient(ellipse at 50% 40%,#2c8c58,#145233 75%);border:6px solid #5a3a1e;border-radius:22px;color:#f3efe4;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.4);transition:border-color .3s,box-shadow .3s}
-#game.my-turn-glow{border-color:#ffc83a;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 0 24px rgba(255,200,58,.65)}
-.turn-banner{background:linear-gradient(90deg,#f4c94f,#ffd76a,#f4c94f);color:#2a1b00;font-weight:800;text-align:center;padding:10px 12px;border-radius:12px;margin:10px 0 4px;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:pulseTurn 1.6s infinite}
-.turn-banner.wait{background:rgba(0,0,0,.32);color:#e8efe6;font-weight:600;animation:none;box-shadow:none}
-@keyframes pulseTurn{50%{transform:scale(1.015);box-shadow:0 0 16px rgba(255,215,106,.75)}}
-input{background:rgba(0,0,0,.3);color:#fff;border-color:rgba(255,255,255,.25)}
-.st{color:#ffd76a;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.note,.code{color:#e8efe6;opacity:.8}
-button{background:linear-gradient(#f4c94f,#d29a1e);color:#2a1b00;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:transform .1s,filter .15s}
-button:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}button:active{transform:scale(.96)}
-button.sec{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
-.pp{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.2);border-radius:12px}
-.pp.on{border-color:#ffc83a;animation:pulse 1.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,200,58,.35)}}
-.tbl,.piles,.felt{background:rgba(0,0,0,.2);box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
-.tbl{min-height:74px;transition:outline .15s}
-.meld{background:rgba(255,255,255,.1);transition:transform .15s,background .15s}.meld:hover{background:rgba(255,255,255,.22);transform:scale(1.03)}
-.card{width:46px;height:66px;flex-direction:column;line-height:1;gap:2px;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .15s,box-shadow .15s}
-.card b{font-size:14px}.card i{font-style:normal;font-size:24px}
-.hand .card:hover{transform:translateY(-5px)}
-.card.sel{transform:translateY(-16px) scale(1.07);box-shadow:0 10px 16px rgba(0,0,0,.45),0 0 0 3px #ffd24a}
-.card.back{border:2px solid #fff;background:repeating-linear-gradient(45deg,#2b4f9e,#2b4f9e 5px,#3a66bf 5px,#3a66bf 10px);box-shadow:2px 2px 0 #1d3770,4px 4px 0 #162b57}
-.card.fresh{animation:deal .5s cubic-bezier(.2,.9,.3,1.25) backwards}
-@keyframes deal{from{opacity:0;transform:translateY(-70px) scale(.5) rotate(-18deg)}}
-.win{font-size:28px;text-align:center;animation:bounce 1s infinite}@keyframes bounce{50%{transform:translateY(-8px)}}
+:root{--ink:#0b1411;--felt1:#18493a;--felt2:#0e2f24;--brass:#e2b65c;--ivory:#f7f3ea;--ruby:#c9323d;--mist:#9fb4aa;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.05);--cw:52px;--ch:74px;--display:'Bricolage Grotesque','Avenir Next','Segoe UI',system-ui,sans-serif;--text:'Hanken Grotesk','Segoe UI',system-ui,-apple-system,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 520px at 50% -8%,#17402f 0%,transparent 70%),var(--ink);color:var(--ivory);font:16px/1.45 var(--text);overflow-x:hidden}
+main{max-width:820px;margin:0 auto;padding:22px 14px 48px}
+h1,h2,h3{font-family:var(--display);margin:0}
+h1{font-size:clamp(42px,11vw,70px);font-weight:800;line-height:.95;letter-spacing:-.035em}
+h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+h3{font-size:15px;font-weight:600;color:var(--mist);margin:14px 0 8px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:10px}
+.sub{margin:10px 0 0;color:var(--mist);max-width:34ch}
+.st{min-height:1.4em;margin:6px 0 10px;color:var(--mist);font-size:14px}
+
+/* tavolo */
+.hero{position:relative;width:170px;height:122px;flex:none;--k:1}
+.hero .card{--cw:64px;--ch:92px;position:absolute;left:calc(50% - 32px);bottom:0;margin:0;transform:translateX(calc(var(--x)*var(--k))) rotate(var(--r));transform-origin:50% 130%;pointer-events:none;cursor:default}
+body:has(#game:not([hidden])) .hero,body:has(#game:not([hidden])) .sub{display:none}
+body:has(#game:not([hidden])) h1{font-size:28px;letter-spacing:-.02em}
+
+/* pannelli e login */
+.panel,#game{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:18px;margin:14px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.box{padding:14px;border-radius:18px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
+.box h3{margin:0 0 10px;color:var(--ivory)}
+.field{display:flex}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.box .row{margin:0;flex-wrap:nowrap}
+input,select{font:500 16px var(--text);padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ivory);min-width:0}
+input::placeholder{color:#7f948a}
+#nick{flex:1;font-size:18px}
+#cd{flex:1;text-transform:uppercase;letter-spacing:.14em}
+.box select{flex:1}
+select option{color:#111}
+button{font:600 14px var(--text);padding:11px 18px;border-radius:999px;border:1px solid transparent;background:var(--brass);color:#1a1405;cursor:pointer;white-space:nowrap;transition:filter .15s,transform .1s}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+button.sec{background:var(--glass);color:var(--ivory);border-color:var(--line)}
+button.sec:hover:not(:disabled){background:rgba(255,255,255,.1)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.note{color:var(--mist);font-size:14px}
+.code{display:inline-block;margin:0 0 14px;padding:5px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-weight:600;letter-spacing:.06em;font-size:14px}
+details.panel summary{cursor:pointer;font-weight:600}
+details p{color:var(--mist);font-size:14px;line-height:1.65;max-width:70ch;margin:12px 0 0}
+#mus{position:fixed;white-space:nowrap;top:calc(10px + env(safe-area-inset-top,0px));right:10px;z-index:60;padding:7px 14px;font-size:13px;background:rgba(11,20,17,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* partita */
+#game{transition:box-shadow .3s,border-color .3s}
+#game.my-turn-glow{border-color:rgba(226,182,92,.5);box-shadow:0 30px 80px -44px var(--brass)}
+.lobby-row,.score-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--line);margin:8px 0}
+.score-row{justify-content:space-between;font-weight:600}
+.score-row.first{border-color:var(--brass);background:rgba(226,182,92,.1)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#20604a,#12372b);font:800 15px var(--display)}
+.nm{flex:1;font-weight:600}
+.tag{padding:2px 9px;border-radius:999px;background:rgba(226,182,92,.16);color:var(--brass);font-size:11px;font-weight:600}
+.pbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:start;gap:10px;margin:6px 0 14px}
+.pp{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px 12px;border-radius:18px;background:var(--glass);border:1px solid var(--line);font-size:13px;transition:border-color .2s,box-shadow .2s}
+.pp b{font:700 15px var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--mist)}
+.pp.on{border-color:var(--brass);background:rgba(226,182,92,.08);box-shadow:0 0 0 1px var(--brass),0 12px 30px -16px var(--brass)}
+.opp{display:flex;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.opp .card{--cw:26px;--ch:38px;margin:1px;cursor:default}
+.opp.fan{padding:8px 0 4px}
+.opp.fan{flex-wrap:nowrap;padding-left:8px;padding-right:8px}
+.opp.fan .card{--cw:26px;--ch:38px;margin:0 -10px;flex:none;transform-origin:50% 130%}
+.opp:not(.fan) .card{--cw:32px;--ch:46px}
+.tbl{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:calc(var(--ch) + 30px);padding:12px;border-radius:22px;background:radial-gradient(130% 150% at 50% 0%,var(--felt1),var(--felt2));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 0 70px rgba(0,0,0,.38)}
+.tbl .note{align-self:center;margin:auto;color:#b5cbc1}
+.meld{display:inline-flex;flex-wrap:wrap;padding:4px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:border-color .15s}
+.meld:hover{border-color:rgba(226,182,92,.65)}
+.tbl .card{--cw:40px;--ch:57px;margin:2px;padding:4px 5px;border-radius:8px}
+.felt{margin-top:10px;padding:12px 14px;border-radius:18px;background:rgba(0,0,0,.28)}
+.piles{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0;padding:12px;border-radius:22px;background:var(--glass);border:1px dashed rgba(255,255,255,.16)}
+.piles>span{color:var(--mist);font-size:13px;max-width:11ch;line-height:1.3}
+.turn-banner{width:fit-content;max-width:100%;margin:12px auto 4px;padding:10px 20px;border-radius:999px;text-align:center;font-weight:600;font-size:14px;background:var(--brass);color:#1a1405}
+.turn-banner.wait{background:var(--glass);color:var(--mist);border:1px solid var(--line)}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;padding:20px 4px 6px}
+.hand .card{margin:3px -2px;touch-action:none;cursor:grab}
+.hand .card:hover{transform:translateY(-6px)}
+#game>.row{justify-content:center}
+.win{margin:6px 0 16px;text-align:center;font:800 30px/1.1 var(--display);letter-spacing:-.02em}
+
+/* carte */
+.card{position:relative;display:grid;grid-template-rows:auto 1fr;width:var(--cw);height:var(--ch);margin:3px;padding:6px 7px;border-radius:10px;background:linear-gradient(180deg,#fffdf8,#efe9dc);border:1px solid rgba(0,0,0,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 16px -8px rgba(0,0,0,.65);color:#16201c;font-family:var(--display);line-height:1;text-align:left;user-select:none;-webkit-user-select:none;cursor:pointer;white-space:pre-line;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s}
+.card b{justify-self:start;font-size:calc(var(--cw)*.31);font-weight:800;letter-spacing:-.03em}
+.card i{place-self:center;font-style:normal;font-size:calc(var(--cw)*.56);line-height:1;font-family:"Segoe UI Symbol","Apple Symbols",system-ui,sans-serif}
+.card.red{color:var(--ruby)}
+.card.sel{transform:translateY(-14px);box-shadow:0 0 0 2px var(--brass),0 18px 26px -12px rgba(0,0,0,.8)}
+.card.jk{background:linear-gradient(160deg,#2a2048,#12121f);border-color:rgba(226,182,92,.7);color:var(--brass)}
+.card.jk b{font-size:calc(var(--cw)*.18);letter-spacing:.05em}
+.card.jk i{font-size:calc(var(--cw)*.5)}
+.card.back{display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(226,182,92,.55);background:radial-gradient(ellipse 62% 30% at 50% 50%,#0e2d23 80%,transparent 100%),repeating-linear-gradient(45deg,rgba(226,182,92,.3) 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,rgba(226,182,92,.3) 0 1px,transparent 1px 6px),#0e2d23;color:var(--ivory);font:700 12px/1.2 var(--text);text-align:center}
+.card.fresh{animation:deal .45s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes deal{from{opacity:0;transform:translateY(-40px) scale(.85)}}
+.card.toss{animation:toss .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes toss{from{opacity:0;transform:translate(-80px,-90px) rotate(-26deg) scale(1.2)}}
+
+/* avvisi */
+.fl{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100;max-width:90vw;padding:11px 18px;border-radius:16px;background:rgba(11,20,17,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(226,182,92,.55);color:var(--ivory);font-size:14px;text-align:center;animation:deal .25s backwards}
 .cf{position:fixed;top:-16px;width:10px;height:14px;z-index:99;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
-@media(max-width:480px){
-  main{padding:6px}
-  #game{padding:8px;border-width:4px;border-radius:14px}
-  .card{width:36px;height:54px}.card i{font-size:18px}.card b{font-size:11px}
-  .hand{padding:6px 0}
-  .row{gap:4px}
-  button{padding:8px 10px;font-size:13px}
-  .pp{min-width:90px;font-size:11px;padding:4px}
-  .opp .card{width:20px;height:30px}.opp .card i{font-size:12px}.opp .card b{font-size:8px}
+
+@media(max-width:560px){
+ :root{--cw:42px;--ch:60px}
+ main{padding:16px 10px 40px}
+ .panel,#game{padding:12px;border-radius:22px}
+ .split{grid-template-columns:1fr}
+ .hero{width:120px;height:92px;--k:.62}
+ .hero .card{--cw:46px;--ch:66px;left:calc(50% - 23px)}
+ .hand .card{margin:3px -5px}
+ .pbar{grid-template-columns:repeat(2,1fr);gap:8px}
+ .pp{padding:9px 10px}
+ .opp.fan .card{--cw:22px;--ch:32px;margin:0 -8px}
+ #mus{padding:6px 11px;font-size:12px}
+ .tbl .card{--cw:34px;--ch:49px}
+ button{padding:10px 14px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.fl{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a1b00;color:#ffd76a;border:1px solid #ffd76a;padding:10px 16px;border-radius:12px;z-index:100;max-width:90vw;text-align:center;animation:deal .3s backwards}
-.pp.o{flex-basis:100%}.opp{display:flex;flex-wrap:wrap;margin-top:4px}
-.opp .card{width:26px;height:38px;margin:1px;cursor:default;gap:0}.opp .card b{font-size:10px}.opp .card i{font-size:15px}
-.card.toss{animation:toss .6s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes toss{from{opacity:0;transform:translate(-110px,-150px) scale(1.5) rotate(-40deg)}}
-.opp.fan{justify-content:center;padding:8px 0 12px}
-.opp.fan .card{width:30px;height:44px;margin:0 -9px;transform-origin:50% 130%}
-select{padding:7px;border-radius:8px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:14px}select option{color:#000}
-
-/* CUSTOM JOLLY CARD STYLING */
-.card.jk{background:linear-gradient(135deg, #fffdf0 0%, #fff3cc 100%);border:1.5px solid #d4af37;box-shadow:0 0 8px 2px rgba(255,210,74,.65)}
-.card.jk b{color:#b30000;font-size:7px;letter-spacing:-0.5px;font-weight:900}
-.card.jk i{font-size:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.2))}
-.hand .card{touch-action:none;cursor:grab}
-#mus{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:60;padding:6px 10px;font-size:13px}
 </style></head><body><main>
-<button id="mus" class="sec" aria-pressed="false" title="Musica di sottofondo: clicca per attivare o disattivare">🎵 Musica: ON</button>
-<h1>🃏 Scala 40</h1>
+<button id="mus" class="sec" aria-pressed="true" title="Musica di sottofondo: clicca per attivare o disattivare">♪ Musica attiva</button>
+<header class="top">
+<div><h1>Scala 40</h1><p class="sub">Carte con gli amici, ovunque siate. Crea una stanza e condividi il codice.</p></div>
+<div class="hero" aria-hidden="true">
+<div class="card" style="--x:-46px;--r:-15deg"><b>A</b><i>♠</i></div>
+<div class="card jk" style="--x:46px;--r:15deg"><b>JOLLY</b><i>★</i></div>
+<div class="card red" style="--x:0px;--r:0deg"><b>K</b><i>♥</i></div>
+</div>
+</header>
 <p id="st" class="st"></p>
 <section id="login" class="panel">
-<div class="row"><input id="nick" placeholder="Il tuo nome" maxlength="14"></div>
-<div class="row"><select id="mx"><option value="2">2 giocatori</option><option value="3">3 giocatori</option><option value="4" selected>4 giocatori</option></select><button id="bc">Crea partita</button></div>
-<div class="row"><input id="cd" placeholder="Codice stanza" maxlength="4" style="width:130px;text-transform:uppercase"><button id="bj" class="sec">Entra</button></div>
+<div class="field"><input id="nick" placeholder="Il tuo nome" maxlength="14" autocomplete="nickname"></div>
+<div class="split">
+<div class="box"><h3>Crea una stanza</h3><div class="row"><select id="mx" aria-label="Numero di giocatori"><option value="2">2 giocatori</option><option value="3">3 giocatori</option><option value="4" selected>4 giocatori</option></select><button id="bc">Crea partita</button></div></div>
+<div class="box"><h3>Entra con un codice</h3><div class="row"><input id="cd" placeholder="Codice" maxlength="4" autocomplete="off" aria-label="Codice stanza"><button id="bj" class="sec">Entra</button></div></div>
+</div>
 </section>
 <section id="game" hidden></section>
 <details class="panel"><summary>Regole in breve</summary>
@@ -224,7 +271,7 @@ const cname=c=>c.r?RK[c.r]+SU[c.s]:'un jolly';
 function card(c,click,loc){const kk=(loc||(click?'h':'t'))+c.i,fr=!seen.has(kk);seen.add(kk);
  const e=h('div','card'+(c.r&&(c.s==1||c.s==2)?' red':'')+(sel.has(c.i)?' sel':'')+(c.r?'':' jk')+(fr?' fresh'+(loc=='d'?' toss':''):''));
  e.dataset.i=c.i;e.dataset.l=loc||(click?'h':'t');
- if(c.r)e.append(h('b',0,RK[c.r]),h('i',0,SU[c.s]));else e.append(h('b',0,'JOLLY'),h('i',0,'🃏'));
+ if(c.r)e.append(h('b',0,RK[c.r]),h('i',0,SU[c.s]));else e.append(h('b',0,'JOLLY'),h('i',0,'★'));
  if(loc=='d')e.style.rotate=(c.i%9-4)+'deg';if(click)e.onclick=click;return e}
 
 let drag=null,late=0,myOrd=[],noClick=0;
@@ -516,7 +563,7 @@ function render0(){if(!G)return;const g=$('game');g.textContent='';
  if(G.phase=='lobby'){
   g.append(h('h3',0,'Giocatori ('+G.players.length+'/'+(G.max||4)+')'));
   if(G.players.length<(G.max||4))g.append(h('p','note','Mancano '+((G.max||4)-G.players.length)+' giocatori: condividi il codice o aggiungi dei bot'));
-  G.players.forEach(p=>g.append(h('div',0,'• '+p.name+(p.id==G.host?' 👑':'')+(isBot(p.id)?' ['+(DIFF_LBL[p.diff||'normal'])+']':''))));
+  G.players.forEach(p=>{const r=h('div','lobby-row');r.append(h('span','av',(p.name||'?').trim().charAt(0).toUpperCase()),h('span','nm',p.name));if(p.id==G.host)r.append(h('span','tag','Host'));if(isBot(p.id))r.append(h('span','tag','Bot'));g.append(r)});
   if(G.host==me){
     const rBtns=h('div','row');
     const b=h('button',0,'Inizia la partita');b.disabled=G.players.length<(G.max||4);b.onclick=()=>start(true);rBtns.append(b);
@@ -540,16 +587,16 @@ function render0(){if(!G)return;const g=$('game');g.textContent='';
  }
  const pb=h('div','pbar');
  G.players.forEach((p,i)=>{const e=h('div','pp'+(p.id!=me?' o':'')+(i==G.turn&&G.phase=='play'?' on':''));
-  e.append(h('b',0,p.name+(p.id==me?' (tu)':'')),h('span',0,(G.hands[p.id]||[]).length+' carte · '+(G.scores[p.id]||0)+' pt'+(opn(p.id)?' · aperto':'')));
+  e.append(h('b',0,p.name+(p.id==me?' (tu)':'')));const pm=h('div','pm');pm.append(h('span',0,(G.hands[p.id]||[]).length+' carte'),h('span',0,(G.scores[p.id]||0)+' punti'));if(opn(p.id))pm.append(h('span','tag','aperto'));e.append(pm);
   if(p.id!=me){const hh=G.hands[p.id]||[],pl=G.phase=='play',oh=h('div','opp'+(pl?' fan':''));
    if(pl)hh.forEach((c,k)=>{const kk='o'+c.i,fr=!seen.has(kk);seen.add(kk);const e2=h('div','card back'+(fr?' fresh':'')),a=(k-(hh.length-1)/2)*3.5;e2.style.transform='rotate('+a+'deg) translateY('+Math.abs(a)*.6+'px)';oh.append(e2)});
    else[...hh].sort((a,b)=>a.s-b.s||a.r-b.r).forEach(c=>oh.append(card(c,0,'o')));e.append(oh)}pb.append(e)});
  g.append(pb);
  if(G.phase=='over'){
-  g.append(h('h2','win',G.over?'🏆 Partita finita!':'🎉 Mano vinta da '+nm(G.winner)));if(cfk!=G.round){cfk=G.round;confetti()}
+  g.append(h('h2','win',G.over?'Partita finita':'Mano vinta da '+nm(G.winner)));if(cfk!=G.round){cfk=G.round;confetti()}
   const so=[...G.players].sort((a,b)=>G.scores[a.id]-G.scores[b.id]);
-  so.forEach(p=>g.append(h('div',0,p.name+': '+G.scores[p.id]+' punti')));
-  if(G.over)g.append(h('p',0,'🏆 Vince '+nm(so[0].id)+' con il punteggio più basso'));
+  so.forEach((p,i)=>{const r=h('div','score-row'+(i==0?' first':''));r.append(h('span',0,p.name),h('span',0,G.scores[p.id]+' punti'));g.append(r)});
+  if(G.over)g.append(h('p',0,'Vince '+nm(so[0].id)+' con il punteggio più basso'));
   if(G.host==me){const b=h('button',0,G.over?'Nuova partita':'Prossima mano');b.style.marginTop='10px';b.onclick=()=>start(G.over);g.append(b)}
   else g.append(h('p','note','Attendi che l’host avvii la prossima mano.'));return}
  const mt=myTurn(),tb=h('div','tbl');
@@ -557,30 +604,30 @@ function render0(){if(!G)return;const g=$('game');g.textContent='';
  if(pend.length){
   pend.forEach((m,pi)=>{
    const r=h('div','meld pend-meld');
-   r.style.cssText='outline:2px dashed #ffd76a;background:rgba(255,215,106,0.18)';
+   r.style.cssText='outline:2px dashed #e2b65c;outline-offset:-2px;background:rgba(226,182,92,.14)';
    m.cards.forEach(c=>r.append(card(c,0,'p')));
    r.title='Tocca per riprendere in mano questa combinazione';
    r.onclick=()=>{pend.splice(pi,1);render()};
    tb.append(r);
   });
  }
- if(!G.table.length&&!pend.length)tb.append(h('span','note','📌 Seleziona e trascina le carte qui per comporre le combinazioni'));
+ if(!G.table.length&&!pend.length)tb.append(h('span','note','Trascina qui le carte per calare una combinazione'));
  g.append(h('h3',0,'Tavolo'),tb);
  if(pend.length){
   const totPts=pend.reduce((a,m)=>a+m.pts,0);
   const ready=opn(me)||totPts>=40;
   const pbox=h('div','felt');
-  pbox.style.cssText='margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border:1px solid '+(ready?'#4ade80':'#ffd76a');
+  pbox.style.cssText='margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border:1px solid '+(ready?'#5fd08a':'#e2b65c');
   const info=h('div',0);
-  info.innerHTML='<b>Punti sul tavolo: <span style="font-size:18px;color:'+(ready?'#4ade80':'#ffd76a')+'">'+totPts+'</span>'+(opn(me)?'':' / 40')+'</b>'+(ready?' ✅':' (mancano '+(40-totPts)+' pt)');
+  info.innerHTML='<b>Punti sul tavolo: <span style="font-size:18px;color:'+(ready?'#5fd08a':'#e2b65c')+'">'+totPts+'</span>'+(opn(me)?'':' / 40')+'</b>'+(ready?' ✅':' (mancano '+(40-totPts)+' pt)');
   const btns=h('div','row');btns.style.margin='0';
   const bOk=h('button',0,'Conferma calata');bOk.disabled=!ready;bOk.onclick=confirmPend;
   const bNo=h('button','sec','Riprendi tutto');bNo.onclick=()=>{pend=[];render()};
   btns.append(bOk,bNo);pbox.append(info,btns);g.append(pbox);
  }
  const pl=h('div','piles'),sk=h('div','card back','Mazzo\n'+G.stock.length);sk.onclick=()=>draw(false);pl.append(sk);
- const top=G.discard[G.discard.length-1];if(top)pl.append(card(top,()=>draw(true),'d'));pl.append(h('span',0,'Scarto'));g.append(pl);
- const turnMsg=mt?(G.drawn?((G.dc!=null&&(G.hands[me]||[]).some(c=>c.i==G.dc))?(opn(me)?'🟢 TOCCA A TE · Usa la carta presa dallo scarto o rimettila giù':'🟢 TOCCA A TE · Apri con 40 pt usando lo scarto o rimettilo giù'):'🟢 È IL TUO TURNO · Cala, attacca o scarta'):'🟢 È IL TUO TURNO · Pesca dal mazzo o dallo scarto'):'⏳ Turno di '+G.players[G.turn].name;
+ const top=G.discard[G.discard.length-1];if(top)pl.append(card(top,()=>draw(true),'d'));pl.append(h('span',0,'Trascina qui per scartare'));g.append(pl);
+ const turnMsg=mt?(G.drawn?((G.dc!=null&&(G.hands[me]||[]).some(c=>c.i==G.dc))?(opn(me)?'Tocca a te: usa la carta presa dallo scarto o rimettila giù':'Tocca a te: apri con 40 punti usando lo scarto o rimettilo giù'):'Tocca a te: cala, attacca o scarta'):'Tocca a te: pesca dal mazzo o dallo scarto'):'Turno di '+G.players[G.turn].name;
  g.append(h('div','turn-banner'+(mt?'':' wait'),turnMsg));
  let hd=hand();const all=new Set((G.hands[me]||[]).map(c=>c.i));myOrd=myOrd.filter(i=>all.has(i));(G.hands[me]||[]).forEach(c=>{if(!myOrd.includes(c.i))myOrd.push(c.i)});hd.sort((a,b)=>myOrd.indexOf(a.i)-myOrd.indexOf(b.i));
  const hr=h('div','hand');hd.forEach(c=>{const el=card(c,()=>{if(noClick)return;sel.has(c.i)?sel.delete(c.i):sel.add(c.i);render()});el.onpointerdown=ev=>pdown(ev,c,el);el.onpointermove=pmove;el.onpointerup=pup;el.onpointercancel=()=>{drag=null;render()};hr.append(el)});g.append(hr);
@@ -768,7 +815,7 @@ const Music=(()=>{
  let want=true,started=false,fb=false,fade;
  try{if(localStorage.getItem('s40mus')==='0')want=false}catch(e){}
  const bg=new Audio('JazzMusic.mp3');bg.loop=true;bg.preload='auto';bg.volume=0;
- const label=()=>{b.textContent=want?'🎵 Musica: ON':'🔇 Musica: OFF';b.setAttribute('aria-pressed',want?'true':'false')};
+ const label=()=>{b.textContent=want?'♪ Musica attiva':'♪ Musica spenta';b.setAttribute('aria-pressed',want?'true':'false')};
  const save=()=>{try{localStorage.setItem('s40mus',want?'1':'0')}catch(e){}};
  const ramp=to=>{clearInterval(fade);fade=setInterval(()=>{const v=bg.volume,d=to-v;
   if(Math.abs(d)<0.03){bg.volume=to;clearInterval(fade);if(to===0)bg.pause()}
