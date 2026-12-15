@@ -41,6 +41,13 @@ input::placeholder{color:#7f948a}
 #nick{flex:1;font-size:18px}
 #cd{flex:1;text-transform:uppercase;letter-spacing:.14em}
 .box select{flex:1}
+.switch{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:14px;font-weight:500;user-select:none;-webkit-user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0;padding:0;border:0}
+.switch .tr{position:relative;flex:none;width:42px;height:25px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line);transition:background .2s}
+.switch .tr::after{content:'';position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:var(--ivory);transition:transform .2s,background .2s}
+.switch input:checked+.tr{background:var(--brass);border-color:var(--brass)}
+.switch input:checked+.tr::after{transform:translateX(17px);background:#1a1405}
+.switch input:focus-visible+.tr{outline:2px solid var(--brass);outline-offset:2px}
 select option{color:#111}
 button{font:600 14px var(--text);padding:11px 18px;border-radius:999px;border:1px solid transparent;background:var(--brass);color:#1a1405;cursor:pointer;white-space:nowrap;transition:filter .15s,transform .1s}
 button:hover:not(:disabled){filter:brightness(1.08)}
@@ -144,13 +151,13 @@ details p{color:var(--mist);font-size:14px;line-height:1.65;max-width:70ch;margi
 <section id="login" class="panel">
 <div class="field"><input id="nick" placeholder="Il tuo nome" maxlength="14" autocomplete="nickname"></div>
 <div class="split">
-<div class="box"><h3>Crea una stanza</h3><div class="row"><select id="mx" aria-label="Numero di giocatori"><option value="2">2 giocatori</option><option value="3">3 giocatori</option><option value="4" selected>4 giocatori</option></select><button id="bc">Crea partita</button></div></div>
+<div class="box"><h3>Crea una stanza</h3><label class="switch"><input type="checkbox" id="jk" checked><span class="tr"></span><span>Gioca con i jolly</span></label><div class="row"><select id="mx" aria-label="Numero di giocatori"><option value="2">2 giocatori</option><option value="3">3 giocatori</option><option value="4" selected>4 giocatori</option></select><button id="bc">Crea partita</button></div></div>
 <div class="box"><h3>Entra con un codice</h3><div class="row"><input id="cd" placeholder="Codice" maxlength="4" autocomplete="off" aria-label="Codice stanza"><button id="bj" class="sec">Entra</button></div></div>
 </div>
 </section>
 <section id="game" hidden></section>
 <details class="panel"><summary>Regole in breve</summary>
-<p>2–4 giocatori, 108 carte (2 mazzi + 4 jolly), 13 carte a testa. A ogni turno: peschi (mazzo o scarto), puoi calare combinazioni, poi scarti una carta. Combinazioni: tris/poker di pari valore e semi diversi, oppure scala di almeno 3 carte dello stesso seme (l’asso vale 1 in A‑2‑3 e 11 in Q‑K‑A, niente giro). Il jolly sostituisce qualsiasi carta (max 1 nei tris). La prima apertura deve valere almeno 40 punti; poi puoi attaccare carte alle combinazioni sul tavolo (clic sulla combinazione). Chiude chi resta senza carte. Gli altri prendono i punti delle carte in mano (asso 11, figure 10, jolly 25) oppure 100 se non hanno aperto. A 101 punti la partita finisce e vince chi ne ha meno.</p></details>
+<p>2–4 giocatori, 2 mazzi da 52 carte più 4 jolly (chi crea la stanza può scegliere di giocare senza), 13 carte a testa. A ogni turno: peschi (mazzo o scarto), puoi calare combinazioni, poi scarti una carta. Combinazioni: tris/poker di pari valore e semi diversi, oppure scala di almeno 3 carte dello stesso seme (l’asso vale 1 in A‑2‑3 e 11 in Q‑K‑A, niente giro). Il jolly sostituisce qualsiasi carta (max 1 nei tris). La prima apertura deve valere almeno 40 punti; poi puoi attaccare carte alle combinazioni sul tavolo (clic sulla combinazione). Chiude chi resta senza carte. Gli altri prendono i punti delle carte in mano (asso 11, figure 10, jolly 25) oppure 100 se non hanno aperto. A 101 punti la partita finisce e vince chi ne ha meno.</p></details>
 </main>
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script>
@@ -248,7 +255,7 @@ const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nul
 let db,user,me,code,ref,G,sel=new Set(),pend=[],nick='',tk='',ord=0,tries=0,swap=0,bt,seen=new Set(),lr=0,cfk=0,unsub,wasMyTurn=false,botDiff='normal';
 let ft;const toast=(x,q)=>{$('st').textContent=x;if(q||!x)return;let f=$('fl');if(!f){f=h('div','fl');f.id='fl';document.body.append(f)}f.textContent=x;f.hidden=false;clearTimeout(ft);ft=setTimeout(()=>{f.hidden=true},3000)};
 const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function mk(){const d=[];let id=0;for(let k=0;k<2;k++)for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({i:id++,r,s});for(let k=0;k<4;k++)d.push({i:id++,r:0,s:-1});return sh(d)}
+function mk(withJokers){const d=[];let id=0;for(let k=0;k<2;k++)for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({i:id++,r,s});if(withJokers!==false)for(let k=0;k<4;k++)d.push({i:id++,r:0,s:-1});return sh(d)}
 const pv=c=>c.r==0?25:c.r==1?11:c.r>=10?10:c.r;
 const pos=v=>v==1?1:v==14?11:v>=10?10:v;
 function asSet(cs){const n=cs.filter(c=>c.r),j=cs.length-n.length;
@@ -334,7 +341,7 @@ function runFly(){const n=G.players.length,who=G.drawn?G.turn:(G.turn+n-1)%n,chi
  fly={};warm=true}
 function confetti(){for(let i=0;i<70;i++){const e=document.createElement('i');e.className='cf';e.style.cssText='left:'+Math.random()*100+'vw;background:hsl('+Math.random()*360+',90%,60%);animation-delay:'+Math.random()*.7+'s;animation-duration:'+(2+Math.random()*2)+'s';document.body.append(e);setTimeout(()=>e.remove(),5000)}}
 
-function start(reset){const d=mk(),hs={},sc=reset?{}:{...G.scores},ps=G.players,rd=reset?0:G.round;
+function start(reset){const d=mk(G.jokers!==false),hs={},sc=reset?{}:{...G.scores},ps=G.players,rd=reset?0:G.round;
  ps.forEach(p=>{hs[p.id]=d.splice(0,13);sc[p.id]=sc[p.id]||0});
  ref.update({phase:'play',hands:hs,stock:d,discard:[d.pop()],table:[],turn:rd%ps.length,drawn:false,opened:Object.fromEntries(ps.map(p=>[p.id,false])),scores:sc,round:rd+1,over:false,winner:null,msg:'Si gioca! Tocca a '+ps[rd%ps.length].name})}
 
@@ -566,7 +573,7 @@ function render0(){if(!G)return;const g=$('game');g.textContent='';
  lv.onclick=()=>{if(G.phase=='play'&&lv.dataset.a!='1'){lv.dataset.a='1';lv.textContent='Sicuro?';setTimeout(()=>{lv.dataset.a='';lv.textContent='Esci'},3000);return}leave()};
  g.append(lv,h('p','code','Stanza '+code));
  if(G.phase=='lobby'){
-  g.append(h('h3',0,'Giocatori ('+G.players.length+'/'+(G.max||4)+')'));
+  g.append(h('h3',0,'Giocatori ('+G.players.length+'/'+(G.max||4)+')'));g.append(h('p','note',G.jokers===false?'Si gioca senza jolly (104 carte)':'Si gioca con i jolly (108 carte)'));
   if(G.players.length<(G.max||4))g.append(h('p','note','Mancano '+((G.max||4)-G.players.length)+' giocatori: condividi il codice o aggiungi dei bot'));
   G.players.forEach(p=>{const r=h('div','lobby-row');r.append(h('span','av',(p.name||'?').trim().charAt(0).toUpperCase()),h('span','nm',p.name));if(p.id==G.host)r.append(h('span','tag','Host'));if(isBot(p.id))r.append(h('span','tag','Bot'));g.append(r)});
   if(G.host==me){
@@ -638,14 +645,14 @@ function render0(){if(!G)return;const g=$('game');g.textContent='';
  const hr=h('div','hand');hd.forEach(c=>{const el=card(c,()=>{if(noClick)return;sel.has(c.i)?sel.delete(c.i):sel.add(c.i);render()});el.onpointerdown=ev=>pdown(ev,c,el);el.onpointermove=pmove;el.onpointerup=pup;el.onpointercancel=()=>{drag=null;render()};hr.append(el)});g.append(hr);
  const bar=h('div','row'),B=(t,f,cls,dis)=>{const b=h('button',cls,t);b.onclick=f;b.disabled=!!dis;bar.append(b)};
  if(mt&&G.drawn&&G.dc!=null&&(G.hands[me]||[]).some(c=>c.i==G.dc)&&!pend.length)B('Rimetti scarto',undo,'sec');
- if(opn(me))B('Scambia jolly: '+(swap?'sì':'no'),()=>{swap=swap?0:1;toast(swap?'Tocca la combinazione col jolly':'');render()},'sec',!mt||!G.drawn);
+ if(opn(me)&&G.jokers!==false)B('Scambia jolly: '+(swap?'sì':'no'),()=>{swap=swap?0:1;toast(swap?'Tocca la combinazione col jolly':'');render()},'sec',!mt||!G.drawn);
  B('Ordina: '+(ord==1?'valore':'seme'),()=>{ord=ord==1?2:1;const a=[...(G.hands[me]||[])];a.sort(ord==1?(x,y)=>x.s-y.s||x.r-y.r:(x,y)=>x.r-y.r||x.s-y.s);myOrd=a.map(c=>c.i);render()},'sec');
  g.append(bar)}
 
 async function enter(c,create){code=c;ref=db.doc('games/'+c);
  try{const s=await ref.get();
   if(create){if(s.exists)return enter(rc(),true);
-   await ref.set({phase:'lobby',max:+$('mx').value||4,host:me,players:[{id:me,name:nick}],scores:{},opened:{},hands:{},table:[],round:0})}
+   await ref.set({phase:'lobby',max:+$('mx').value||4,jokers:$('jk').checked,host:me,players:[{id:me,name:nick}],scores:{},opened:{},hands:{},table:[],round:0})}
   else{if(!s.exists){toast('Stanza non trovata');return}
    const d=s.data();if(!d.players.some(p=>p.id==me)){
     if(d.phase!='lobby'||d.players.length>=(d.max||4)){toast('Partita già iniziata o piena');return}

@@ -23,6 +23,7 @@ Crea una stanza, condividi il codice e inizia la partita. Niente installazioni, 
 ## ✨ Cosa trovi
 
 - **Multigiocatore online** da 2 a 4 giocatori: ti basta un codice stanza di 4 lettere.
+- **Con o senza jolly**: chi crea la stanza sceglie, con un interruttore, se giocare con i 4 jolly (108 carte) o senza (104 carte).
 - **Bot a quattro livelli** (Facile, Normale, Difficile, Esperto) per riempire il tavolo o allenarti da solo.
 - **Grafica moderna**: tavolo in feltro verde, carte eleganti, animazioni leggere e layout pensato anche per il telefono.
 - **Trascina le carte**: ordina la mano, cala le combinazioni sul tavolo o scarta direttamente con il dito o il mouse.
@@ -49,12 +50,12 @@ Crea una stanza, condividi il codice e inizia la partita. Niente installazioni, 
 
 ## 📖 Le regole in breve
 
-- Si gioca con **108 carte** (due mazzi più 4 jolly) e ogni giocatore ne riceve **13**.
+- Si gioca con **due mazzi da 52 carte**, più **4 jolly** se chi crea la stanza li attiva (108 carte con i jolly, 104 senza). Ogni giocatore riceve **13** carte.
 - A ogni turno si **pesca** (dal mazzo o dallo scarto), si possono **calare combinazioni** e poi si **scarta** una carta.
 - Le combinazioni valide sono:
   - **Tris o poker**: carte dello stesso valore e di semi diversi.
   - **Scala**: almeno 3 carte consecutive dello stesso seme. L'asso vale 1 in A-2-3 e 11 in Q-K-A, senza giro.
-- Il **jolly** sostituisce qualsiasi carta (al massimo uno per tris).
+- Il **jolly** (se la stanza lo prevede) sostituisce qualsiasi carta, al massimo uno per tris.
 - La **prima apertura** deve valere almeno **40 punti**. Dopo aver aperto puoi attaccare carte alle combinazioni sul tavolo.
 - Se peschi dallo scarto, devi usare quella carta oppure rimetterla giù.
 - **Chiude la mano** chi resta senza carte.
