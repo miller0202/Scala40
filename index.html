@@ -17,7 +17,8 @@ h1{font-size:clamp(42px,11vw,70px);font-weight:800;line-height:.95;letter-spacin
 h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
 h3{font-size:15px;font-weight:600;color:var(--mist);margin:14px 0 8px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:10px}
-.sub{margin:10px 0 0;color:var(--mist);max-width:34ch}
+.sub{margin:12px 0 0;color:var(--mist);max-width:36ch;line-height:1.5}
+.sub strong{color:var(--ivory);font-weight:600;font-size:17px}
 .st{min-height:1.4em;margin:6px 0 10px;color:var(--mist);font-size:14px}
 
 /* tavolo */
@@ -28,7 +29,8 @@ body:has(#game:not([hidden])) h1{font-size:28px;letter-spacing:-.02em}
 
 /* pannelli e login */
 .panel,#game{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:18px;margin:14px 0}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.split>*{min-width:0}
 .box{padding:14px;border-radius:18px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
 .box h3{margin:0 0 10px;color:var(--ivory)}
 .field{display:flex}
@@ -113,7 +115,10 @@ details p{color:var(--mist);font-size:14px;line-height:1.65;max-width:70ch;margi
  :root{--cw:42px;--ch:60px}
  main{padding:16px 10px 40px}
  .panel,#game{padding:12px;border-radius:22px}
- .split{grid-template-columns:1fr}
+ .split{grid-template-columns:minmax(0,1fr)}
+ .box .row{flex-wrap:wrap}
+ .box select,#cd{flex:1 1 130px}
+ .sub{max-width:24ch}
  .hero{width:120px;height:92px;--k:.62}
  .hero .card{--cw:46px;--ch:66px;left:calc(50% - 23px)}
  .hand .card{margin:3px -5px}
@@ -128,7 +133,7 @@ details p{color:var(--mist);font-size:14px;line-height:1.65;max-width:70ch;margi
 </style></head><body><main>
 <button id="mus" class="sec" aria-pressed="true" title="Musica di sottofondo: clicca per attivare o disattivare">♪ Musica attiva</button>
 <header class="top">
-<div><h1>Scala 40</h1><p class="sub">Carte con gli amici, ovunque siate. Crea una stanza e condividi il codice.</p></div>
+<div><h1>Scala 40</h1><p class="sub"><strong>Mescola, cala, scarta. In buona compagnia!</strong><br>Crea una stanza e condividi il codice.</p></div>
 <div class="hero" aria-hidden="true">
 <div class="card" style="--x:-46px;--r:-15deg"><b>A</b><i>♠</i></div>
 <div class="card jk" style="--x:46px;--r:15deg"><b>JOLLY</b><i>★</i></div>
